@@ -34,7 +34,8 @@ Puis activer **Prisme Libre**.
 
 Premier essai : « Fais-moi une Page libre qui présente l'équipe. » La Carte s'ouvre en Panneau.
 
-Pour un worker : l'installation est faite par Easylab. Contactez Easylab.
+Pour un worker : rien à installer. Quand l'agent principal lui confie une tâche à afficher, il lui indique lui-même
+l'outil à utiliser et comment.
 
 ## Ce qui est posé sur la machine de l'agent
 
@@ -60,8 +61,7 @@ redémarrage), il reprend où il en était quand l'agent le relance.
 
 Prisme et Prisme Libre sont deux produits : on installe l'un ou l'autre. Si Prisme est déjà là, Prisme Libre
 s'installe quand même sans toucher à ses fichiers (seul son propre bloc s'ajoute au `CLAUDE.md`). Une installation de
-Prisme Libre 0.3.x (qui se posait sur Prisme) est reprise par l'installateur pour l'agent principal ; ses workers
-sont à refaire par Easylab. Pour retirer les deux produits sans aucun reste, contactez Easylab.
+Prisme Libre 0.3.x (qui se posait sur Prisme) est reprise par l'installateur pour l'agent principal. Pour retirer les deux produits sans aucun reste, contactez Easylab.
 
 ## Si quelque chose ne va pas
 

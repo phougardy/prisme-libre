@@ -7,7 +7,8 @@ tourner easycore. Personne ne travaille sur cette machine : la personne ne vous 
 Prisme Libre vous permet de publier des Pages libres : des pages HTML et CSS que vous écrivez, aux couleurs du Pack,
 que Buzz Desktop affiche dans un cadre fermé. Le dépôt se suffit : Prisme n'a pas à être installé.
 
-**Pour un worker** : l'installation sur un worker est faite par Easylab ; ne la tentez pas, dites-le à la personne.
+**Pour un worker** : rien à installer chez lui. Vos consignes, une fois Prisme Libre installé, disent quoi écrire dans
+la tâche que vous lui confiez. N'utilisez jamais `--cible worker`.
 
 ## Vos règles
 
@@ -79,8 +80,7 @@ node ~/prisme-libre/libre-kit/installation/installer-prisme-libre.mjs --cible pr
 
 Montrez la sortie à la personne, telle quelle, avec l'adresse et l'identifiant de version de l'étape 2 : sept
 étapes, chacune « à faire » ou « déjà en place », rien d'écrit. Si elle annonce une « reprise de Prisme Libre
-0.3.x », dites-le : l'ancienne installation sera reprise, sans perte ; si cette reprise nomme aussi des cibles
-`worker:…`, dites à la personne qu'Easylab devra refaire l'installation de ces workers.
+0.3.x », dites-le : l'ancienne installation sera reprise, sans perte.
 
 Puis demandez : « J'installe ? »
 

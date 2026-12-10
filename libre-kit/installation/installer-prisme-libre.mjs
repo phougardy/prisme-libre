@@ -119,7 +119,7 @@ await runLibreTool(async (argv, out) => {
 
   const plugin = pluginName(L.pluginJson);
   const name = plugin ?? LIBRE_PLUGIN_NAME;
-  const block = libreConsignes(name, node.path, L.script, target.cible === "principal");
+  const block = libreConsignes(name, node.path, L.script, target.cible === "principal", join(L.skillDir, "SKILL.md"));
   const nextClaude = upsertLibreBlock(claudeText, block, L.claudeMd);
   const skillHashes = treeHashes(sources.skill);
   const scriptSha = shaOf(sources.script);

@@ -1,6 +1,6 @@
 ---
 name: prisme-libre
-description: "Chargez cette skill dès qu'une réponse se lit mieux en page mise en forme, au design du client, dans le Panneau de Buzz Desktop : rapport, tableau de bord, annonce, comparatif, planning, fiche produit, compte rendu, guide, foire aux questions, lettre."
+description: "Chargez cette skill dès que la personne demande un tableau de bord, ou d'afficher ou de montrer quelque chose en page mise en forme, au design du client, dans le Panneau de Buzz Desktop : rapport, tableau de bord, annonce, comparatif, planning, fiche produit, compte rendu, guide, foire aux questions, lettre."
 ---
 
 # Écrire une Page libre
@@ -8,6 +8,10 @@ description: "Chargez cette skill dès qu'une réponse se lit mieux en page mise
 Une **Page libre** est un document HTML complet, avec son CSS, **sans aucun script**, que vous écrivez vous-même. Buzz Desktop la montre dans le **Panneau**, à côté de la conversation, dans un cadre fermé qui ne charge rien : ni fichier, ni police, ni image du web. Le cadre y apporte ce que fournit le Pack du client, décrit plus bas dans « Design system ».
 
 Une seule faute, et toute la page est refusée : rien n'est réparé. Le refus dit la ligne, la colonne et quoi écrire à la place.
+
+## Quand ne pas faire une Page libre
+
+Une Page libre se regarde dans le Panneau : pas de script, pas de formulaire, pas de photo ni de vidéo, rien de chargé, une taille bornée. Si la personne demande autre chose (un fichier HTML complet, un PDF, une archive, un lien, une page avec du script ou des photos), **faites-le avec vos outils habituels** : cette skill ne vous l'interdit pas. Dites seulement en une phrase pourquoi ce n'est pas une Page libre. Ne tordez jamais une demande pour la faire entrer dans une Page libre.
 
 ## Règle d'or
 

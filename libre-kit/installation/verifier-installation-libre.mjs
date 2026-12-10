@@ -6,6 +6,7 @@
 // Chaque échec nomme ce qui manque ; le bilan dit ce que l'agent peut faire ensuite.
 // Codes : 0 tout est en place · 1 au moins un contrôle échoue · 2 argument.
 import { accessSync, constants, statSync } from "node:fs";
+import { join } from "node:path";
 import {
   assertNoLink, callName, EXIT, lstatOrNull, modeOf, NODE_MIN, nodeVersion, pluginName, readNoFollow, readOptions,
   readTarget, resolveRoot, shaOf, shortKey, targetKey, toolPatterns, treeMatches,
@@ -140,7 +141,7 @@ await runLibreTool(async (argv, out) => {
     const text = file.buf.toString("utf8");
     const at = findLibreBlock(text, L.claudeMd);
     if (!at) return "marqueurs absents";
-    const expected = libreConsignes(name, cfg.nodeBin, L.script, target.cible === "principal");
+    const expected = libreConsignes(name, cfg.nodeBin, L.script, target.cible === "principal", join(L.skillDir, "SKILL.md"));
     return text.slice(at.start, at.end) === expected || "bloc périmé : relancer l'installateur";
   });
   if (cfg && target.cible === "worker") {

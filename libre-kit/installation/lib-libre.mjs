@@ -207,15 +207,17 @@ export function libreSources(installationDir) {
  * skill, chemins absolus, exemple. Pour l'agent principal, une première ligne en borne la portée (les workers peuvent
  * hériter de workspace/CLAUDE.md). Rien n'y dépend de ce qui est installé à côté : le vérificateur le recompose à l'identique.
  */
-export function libreConsignes(plugin, node, script, principal = false) {
+export function libreConsignes(plugin, node, script, principal = false, skillFile = "") {
   return [
     LIBRE_BEGIN,
     ...(principal ? [`Ce bloc ne vaut que pour l'agent qui a la skill \`${LIBRE_SKILL_NAME}\` et l'outil \`${node} ${script}\` autorisé ; sinon, ignorez-le.`] : []),
     `Pour publier une Page libre (une page HTML et CSS écrite par vous, montrée dans Buzz dans un cadre fermé), invoquez la skill \`${callName(plugin, LIBRE_SKILL_NAME)}\`.`,
-    "Faites une Page libre quand votre réponse se lit mieux en page mise en forme qu'en message (compte rendu, fiche, tableau, présentation) : jamais un fichier HTML à part, ni un lien vers une page hors de Buzz.",
+    "Faites une Page libre quand la personne vous demande un tableau de bord, ou d'afficher ou de montrer quelque chose (compte rendu, fiche, tableau, présentation), et que cela tient dans les limites d'une Page libre.",
+    "Prisme Libre ne vous interdit rien d'autre : si la personne demande un fichier HTML, un PDF, une archive ou un lien, ou si la page a besoin de ce qu'une Page libre refuse (script, formulaire, photos, vidéo, données chargées), faites ce qui est demandé avec vos outils habituels, et dites en une phrase pourquoi ce n'est pas une Page libre.",
     "Publiez-la avec `--pour <clé publique de la personne qui a demandé>` : le Panneau s'ouvre alors seul chez elle.",
     `La commande \`prisme-libre-publier\` de cette skill s'écrit toujours avec ces deux chemins absolus : \`${node} ${script}\`.`,
     `Exemple, depuis votre dossier de travail : \`${node} ${script} valider --fichier point.libre\`.`,
+    ...(principal && skillFile ? [`Quand vous confiez à un worker une tâche dont le résultat doit s'afficher, écrivez dans la tâche : de lire \`${skillFile}\` et de le suivre, la commande \`${node} ${script}\`, et la clé publique de la personne à passer à \`--pour\`. Rien n'est à installer chez le worker.`] : []),
     LIBRE_END,
   ].join("\n");
 }
