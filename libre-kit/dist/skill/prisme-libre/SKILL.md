@@ -88,7 +88,7 @@ h1{margin:0;font-size:clamp(32px,9cqw,56px);line-height:1}
 - **Deux thèmes.** Le cadre pose `data-theme="light"` ou `data-theme="dark"` sur `<html>`. Les couleurs du texte et des fonds : voir « Design system ».
   - Une couleur qui ne change pas avec le thème (un jeton fixe du Pack, ou une valeur écrite si le Pack n'a pas de jeton) ne va que sur une surface qui ne change pas non plus, dont le texte est fixe lui aussi (par exemple une bande sombre et son texte clair, tous deux constants dans les deux thèmes).
   - Pour un réglage propre au thème sombre : `:root[data-theme="dark"] .classe{…}`. C'est ce sélecteur que pose le cadre ; ne vous fiez pas à `@media (prefers-color-scheme:…)`.
-- **Sans script.** Le dépliable s'écrit `<details><summary>…</summary>…</details>` ; le reste se fait en CSS : `:hover`, `:focus-visible`, `@keyframes` (avec `@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`). Le lecteur ouvre les liens lui-même.
+- **Sans script.** Le dépliable s'écrit `<details><summary>…</summary>…</details>` ; le reste se fait en CSS : `:hover`, `:focus-visible`, `@keyframes` (avec `@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`). Vos liens `https` se cliquent sur place, sans script de votre part (voir « Liens et images »).
 
 ## Ce qui est refusé, et quoi écrire
 
@@ -131,6 +131,7 @@ h1{margin:0;font-size:clamp(32px,9cqw,56px);line-height:1}
 ### Liens et images
 
 - Un lien : `<a href="https://…">`, ou `<a href="#id">` vers un `id` de la page (une lettre, puis lettres, chiffres, `_` ou `-`). Jamais `http://`, `mailto:`, `javascript:` ni chemin relatif (`link-url-not-allowed`). La règle de ce Pack est plus bas.
+- Un lien `https` est cliquable sur place, dans la page, et listé aussi sous la page. Un lien caché, transparent (opacité sous 0,5), recouvert par un autre élément, ou qui couvre plus du quart de ce qui se voit n'est cliquable que dans la liste ; au-delà de 200 liens, ou si les liens couvrent ensemble plus de la moitié de la page, aucun ne l'est sur place. Gardez chaque lien visible, immobile, sur son seul texte.
 - Une image : `<img src="pack:<nom>" alt="…">` pour une image du Pack (la liste est dans « Design system » : il n'y en a pas d'autre), ou `src="data:image/png|jpeg|gif|webp;base64,…"` (base64 strict, sans blanc). Jamais une adresse `https://`, ni `data:image/svg+xml` (`image-src-not-allowed`) : un dessin s'écrit en `<svg>` dans la page.
 - Chaque citation `pack:<nom>` compte le poids entier de l'image : 1 048 576 octets au plus pour toute la page (`pack-images-too-heavy`).
 

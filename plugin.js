@@ -4190,6 +4190,17 @@ function pageLinks(body, rule) {
   };
   return visit(body), { links, more };
 }
+function acceptedLinks(body, rule) {
+  let links = [], visit = (el) => {
+    let href = el.name === "a" ? el.attrs.get("href") : void 0;
+    if (href !== void 0) {
+      let verdict = libreLinkVerdict(href, rule);
+      verdict.ok && verdict.kind === "external" && links.push({ url: href, host: verdict.host, port: verdict.port === 443 ? null : verdict.port });
+    }
+    for (let child of el.children) child.kind === "element" && visit(child);
+  };
+  return visit(body), links;
+}
 
 var NUMBER2 = "(\\d{1,3}(?:\\.\\d+)?)", ALPHA = "(\\d*\\.?\\d+%?)", RGB = new RegExp(`^rgba?\\(${NUMBER2}(?:, ?| )${NUMBER2}(?:, ?| )${NUMBER2}(?:(?:, ?| / )${ALPHA})?\\)$`);
 function linear2(channel) {
@@ -4226,15 +4237,199 @@ function createFitter(deps) {
   };
 }
 
-var FRAME_SANDBOX = "allow-same-origin", FRAME_BORDER = 1, BORDER_COLOR = theme.textSubtle;
+var NEW_WINDOW = { target: "_blank", rel: "noopener noreferrer" }, ZONE_SHARE_MAX = 0.25, ZONES_SHARE_MAX = 0.5, ZONE_LINKS_MAX = 200, ZONE_OPACITY_MIN = 0.5, ZONE_REREAD_MS = 250, LABEL_DWELL_MS = 400, HOST_SHOWN_MAX = 40, BAND_HEIGHT = 22, NO_ZONES = [];
+function pairable(links) {
+  return links.length > 0 && links.length <= ZONE_LINKS_MAX;
+}
+function sameTarget(a, b) {
+  return a.anchor === b.anchor && a.url === b.url;
+}
+function externalAnchors(doc) {
+  return [...doc.querySelectorAll("a[href]")].filter((a) => !(a.getAttribute("href") ?? "").startsWith("#"));
+}
+function visibleEnough(anchor, view) {
+  let own = view.getComputedStyle(anchor);
+  if (own.visibility === "hidden" || own.visibility === "collapse" || own.pointerEvents === "none") return !1;
+  let opacity = 1;
+  for (let el = anchor; el !== null; el = el.parentElement) {
+    let value = view.getComputedStyle(el).opacity, n = value === "" ? 1 : Number(value);
+    if (!Number.isFinite(n)) return !1;
+    opacity *= n;
+  }
+  return opacity >= ZONE_OPACITY_MIN;
+}
+function computeZones(doc, links, windowHeight) {
+  if (!pairable(links)) return [];
+  let anchors = externalAnchors(doc);
+  if (anchors.length !== links.length) return [];
+  for (let i = 0; i < links.length; i++) if (anchors[i]?.getAttribute("href") !== links[i]?.url) return [];
+  let root = doc.documentElement, viewWidth = root.clientWidth, viewHeight = root.clientHeight, surface = viewWidth * viewHeight, view = doc.defaultView;
+  if (!(surface > 0) || !(windowHeight > 0) || typeof doc.elementFromPoint != "function" || view === null || typeof view.getComputedStyle != "function") return [];
+  let visible = Math.min(surface, viewWidth * windowHeight), zones = [], total = 0;
+  return links.forEach((link, i) => {
+    let anchor = anchors[i];
+    if (anchor === void 0 || !visibleEnough(anchor, view)) return;
+    let site = siteOf(link), rects = [], covered = 0;
+    for (let rect of anchor.getClientRects()) {
+      let left = Math.round(Math.max(0, rect.left)), top = Math.round(Math.max(0, rect.top)), width = Math.round(Math.min(viewWidth, rect.right)) - left, height = Math.round(Math.min(viewHeight, rect.bottom)) - top;
+      width > 0 && height > 0 && (covered += width * height, rects.push({ anchor, url: link.url, site, left, top, width, height }));
+    }
+    if (!(covered > ZONE_SHARE_MAX * visible))
+      for (let zone of rects) {
+        let hit = doc.elementFromPoint(zone.left + zone.width / 2, zone.top + zone.height / 2);
+        hit !== null && anchor.contains(hit) && (zones.push(zone), total += zone.width * zone.height);
+      }
+  }), total > ZONES_SHARE_MAX * surface ? [] : zones;
+}
+function sameZones(a, b) {
+  return a.length !== b.length ? !1 : a.every((zone, i) => {
+    let other = b[i];
+    return other !== void 0 && sameTarget(zone, other) && zone.site === other.site && zone.left === other.left && zone.top === other.top && zone.width === other.width && zone.height === other.height;
+  });
+}
+function keepShown(shown3, zones) {
+  return shown3 !== null && zones.some((zone) => sameTarget(zone, shown3)) ? shown3 : null;
+}
+function clickAllowed(frame, zone, shown3, point, now) {
+  if (frame === null || shown3 === null || !sameTarget(shown3, zone) || !(now - shown3.since >= LABEL_DWELL_MS)) return !1;
+  let doc = frame.contentDocument;
+  if (doc === null || zone.anchor.ownerDocument !== doc || zone.anchor.getAttribute("href") !== zone.url || typeof doc.elementFromPoint != "function") return !1;
+  let box = frame.getBoundingClientRect(), hit = doc.elementFromPoint(point.clientX - box.left - frame.clientLeft, point.clientY - box.top - frame.clientTop);
+  return hit !== null && zone.anchor.contains(hit);
+}
+function trackZones(frame, deps) {
+  let { links, onZones } = deps;
+  if (!pairable(links)) return { refresh: () => {
+  }, dispose: () => {
+  } };
+  let parent = frame.ownerDocument, disposed = !1, last = NO_ZONES, observed = null, timer = null, Observer = typeof MutationObserver == "function" ? MutationObserver : null, emit = (next) => {
+    sameZones(next, last) || (last = next, onZones(next));
+  }, schedule = () => {
+    disposed || timer !== null || (timer = globalThis.setTimeout(() => {
+      timer = null, refresh();
+    }, deps.every ?? ZONE_REREAD_MS));
+  }, refresh = () => {
+    if (disposed) return;
+    let doc = frame.contentDocument;
+    if (doc !== observed && (observed !== null && observer?.disconnect(), observed = doc, doc !== null && observer?.observe(doc, { subtree: !0, childList: !0, attributes: !0, characterData: !0 })), doc === null) {
+      emit(NO_ZONES), schedule();
+      return;
+    }
+    if (parent.visibilityState === "hidden" || frame.clientWidth === 0) return;
+    let next = computeZones(doc, links, parent.defaultView?.innerHeight ?? 0);
+    emit(next.length === 0 ? NO_ZONES : next), schedule();
+  }, observer = Observer === null ? null : new Observer(refresh);
+  return parent.addEventListener("visibilitychange", refresh), schedule(), {
+    refresh,
+    dispose: () => {
+      disposed = !0, timer !== null && globalThis.clearTimeout(timer), timer = null, parent.removeEventListener("visibilitychange", refresh), observer?.disconnect(), observed = null;
+    }
+  };
+}
+function cutStart(site, max = HOST_SHOWN_MAX) {
+  let chars = [...site];
+  return chars.length <= max ? site : `\u2026${chars.slice(chars.length - (max - 1)).join("")}`;
+}
+function LinkBand({ shown: shown3, label }) {
+  return createElement(
+    "div",
+    { "aria-hidden": "true", style: {
+      position: "sticky",
+      top: 0,
+      zIndex: 2,
+      display: "flex",
+      justifyContent: "flex-end",
+      alignItems: "center",
+      height: BAND_HEIGHT,
+      boxSizing: "border-box",
+      padding: "0 6px",
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      fontFamily: theme.font,
+      fontSize: 12,
+      lineHeight: `${BAND_HEIGHT}px`,
+      color: theme.text,
+      backgroundColor: theme.surface
+    } },
+    shown3 === null ? null : createElement(
+      "span",
+      { style: { flexShrink: 0, marginRight: "auto", unicodeBidi: "isolate" } },
+      label(cutStart(shown3.site))
+    )
+  );
+}
+function ZoneLayer({ zones, inset, onPoint, onLeave, allow }) {
+  let ids = useRef({ map: new WeakMap(), next: 0 }), idOf = (anchor) => {
+    let known = ids.current.map.get(anchor);
+    if (known !== void 0) return known;
+    let id = ids.current.next++;
+    return ids.current.map.set(anchor, id), id;
+  }, ordinals = new Map();
+  return createElement(
+    "div",
+    { style: {
+      position: "absolute",
+      top: inset,
+      left: inset,
+      right: inset,
+      bottom: inset,
+      overflow: "hidden",
+      pointerEvents: "none"
+    } },
+    zones.map((zone) => {
+      let ordinal = ordinals.get(zone.anchor) ?? 0;
+      ordinals.set(zone.anchor, ordinal + 1);
+      let guard = (event) => {
+        allow(zone, event) || event.preventDefault();
+      }, refuse = (event) => {
+        event.preventDefault();
+      };
+      return createElement("a", {
+        key: `${idOf(zone.anchor)} ${ordinal} ${zone.url}`,
+        href: zone.url,
+        ...NEW_WINDOW,
+        tabIndex: -1,
+        "aria-hidden": "true",
+        onMouseEnter: () => {
+          onPoint(zone);
+        },
+        onMouseMove: () => {
+          onPoint(zone);
+        },
+        onMouseLeave: onLeave,
+        onFocus: () => {
+          onPoint(zone);
+        },
+        onBlur: onLeave,
+        onClick: guard,
+        onAuxClick: guard,
+        onContextMenu: refuse,
+        onDragStart: refuse,
+        style: {
+          position: "absolute",
+          display: "block",
+          left: zone.left,
+          top: zone.top,
+          width: zone.width,
+          height: zone.height,
+          pointerEvents: "auto",
+          cursor: "pointer",
+          backgroundColor: "transparent"
+        }
+      });
+    })
+  );
+}
+
+var FRAME_SANDBOX = "allow-same-origin", FRAME_BORDER = 1, BORDER_COLOR = theme.textSubtle, NO_LINKS = [];
 function attachFrame(frame, deps) {
-  let { witness, fonts, fitter } = deps, disposed = !1, loads = 0, width = null, added = [], removeFaces = () => {
+  let { witness, fonts, fitter, onLayout } = deps, disposed = !1, loads = 0, width = null, added = [], removeFaces = () => {
     for (let { set: set2, face } of added) set2.delete(face);
     added = [];
   }, onLoad = () => {
     if (disposed) return;
     let load = ++loads;
-    removeFaces(), fitter.widthChanged(), fitter.fit();
+    removeFaces(), fitter.widthChanged(), fitter.fit(), onLayout?.();
     let win = frame.contentWindow, set2 = frame.contentDocument?.fonts, FrameFontFace = win?.FontFace;
     if (fonts.length === 0 || set2 === void 0 || FrameFontFace === void 0) return;
     let faces = fonts.map((font) => {
@@ -4242,7 +4437,7 @@ function attachFrame(frame, deps) {
       return set2.add(face), added.push({ set: set2, face }), face;
     });
     Promise.allSettled(faces.map((face) => face.load())).then(() => {
-      disposed || load !== loads || faces.some((face) => face.status === "loaded") && fitter.fit();
+      disposed || load !== loads || faces.some((face) => face.status === "loaded") && (fitter.fit(), onLayout?.());
     });
   }, observer = typeof ResizeObserver == "function" ? new ResizeObserver((entries) => {
     let entry = entries[entries.length - 1];
@@ -4252,14 +4447,27 @@ function attachFrame(frame, deps) {
       width = next;
       return;
     }
-    width = next, loads !== 0 && (fitter.widthChanged(), fitter.fit());
+    width = next, loads !== 0 && (fitter.widthChanged(), fitter.fit(), onLayout?.());
   }) : null;
   return frame.addEventListener("load", onLoad), observer?.observe(witness), () => {
     disposed = !0, observer?.disconnect(), frame.removeEventListener("load", onLoad), removeFaces();
   };
 }
 function ClosedFrame(props) {
-  let { html, title, fonts } = props, ref = useRef(null), witnessRef = useRef(null);
+  let { html, title, fonts, links = NO_LINKS, linkLabel } = props, ref = useRef(null), witnessRef = useRef(null), tracker = useRef(null), tracked = useRef(null), [zones, setZones] = useState(NO_ZONES), [shown3, setShown] = useState(null);
+  useLayoutEffect(() => {
+    let frame = ref.current;
+    if (frame === null) return;
+    let zoneTracker = trackZones(frame, { links, onZones: (next) => {
+      setZones(next), setShown((prev) => keepShown(prev, next));
+    } });
+    return tracker.current = zoneTracker, tracked.current === html && zoneTracker.refresh(), tracked.current = html, () => {
+      zoneTracker.dispose(), tracker.current === zoneTracker && (tracker.current = null), setZones(NO_ZONES), setShown(null);
+    };
+  }, [html, links]);
+  let point = (zone) => {
+    setShown((prev) => prev !== null && sameTarget(prev, zone) ? prev : { anchor: zone.anchor, url: zone.url, site: zone.site, since: Date.now() });
+  };
   return useLayoutEffect(() => {
     let frame = ref.current, witness = witnessRef.current;
     if (frame === null || witness === null) return;
@@ -4272,27 +4480,43 @@ function ClosedFrame(props) {
         frame.style.height = `${height + 2 * FRAME_BORDER}px`;
       }
     });
-    return attachFrame(frame, { witness, fonts, fitter });
+    return attachFrame(frame, { witness, fonts, fitter, onLayout: () => {
+      tracker.current?.refresh();
+    } });
   }, [html]), createElement(
     "div",
     null,
-    createElement("div", { ref: witnessRef, style: { height: 0, width: "100%" } }),
-    createElement("iframe", {
-      ref,
-      sandbox: FRAME_SANDBOX,
-      srcDoc: html,
-      title,
-      referrerPolicy: "no-referrer",
-      style: {
-        display: "block",
-        boxSizing: "border-box",
-        width: "100%",
-        height: 160 + 2 * FRAME_BORDER,
-        borderWidth: FRAME_BORDER,
-        borderStyle: "solid",
-        borderColor: BORDER_COLOR
-      }
-    })
+    pairable(links) ? createElement(LinkBand, { shown: shown3, label: linkLabel ?? ((site) => site) }) : null,
+    createElement(
+      "div",
+      { style: { position: "relative" } },
+      createElement("div", { ref: witnessRef, style: { height: 0, width: "100%" } }),
+      createElement("iframe", {
+        ref,
+        sandbox: FRAME_SANDBOX,
+        srcDoc: html,
+        title,
+        referrerPolicy: "no-referrer",
+        style: {
+          display: "block",
+          boxSizing: "border-box",
+          width: "100%",
+          height: 160 + 2 * FRAME_BORDER,
+          borderWidth: FRAME_BORDER,
+          borderStyle: "solid",
+          borderColor: BORDER_COLOR
+        }
+      }),
+      zones.length === 0 ? null : createElement(ZoneLayer, {
+        zones,
+        inset: FRAME_BORDER,
+        onPoint: point,
+        onLeave: () => {
+          setShown(null);
+        },
+        allow: (zone, event) => clickAllowed(ref.current, zone, shown3, event, Date.now())
+      })
+    )
   );
 }
 
@@ -4421,7 +4645,7 @@ function createThemesCard(locale) {
   };
 }
 
-var PANEL_ID = "prisme-libre", MAX_PAGES2 = 10, NO_DESIGN = { tokens: "", fonts: [], images: [] }, subtle = { ...subtleStyle, fontSize: 12 };
+var PANEL_ID = "prisme-libre", MAX_PAGES2 = 10, NO_DESIGN = { tokens: "", fonts: [], images: [] }, NO_TARGETS = [], subtle = { ...subtleStyle, fontSize: 12 };
 function draw(doc, design, scheme) {
   try {
     if (design !== null)
@@ -4454,8 +4678,7 @@ function LinkList({ links, more, lang }) {
         createElement("span", { style: { ...subtle, ...messageTextStyle } }, `\xAB ${link.text} \xBB`),
         createElement("a", {
           href: link.url,
-          target: "_blank",
-          rel: "noopener noreferrer",
+          ...NEW_WINDOW,
           style: { color: theme.link },
           "aria-label": t(lang, "panel.openHost", { host: siteOf(link) })
         }, t(lang, "panel.open"))
@@ -4526,7 +4749,10 @@ function LibrePageView(props) {
       scheme
     ) : null,
     [verdict, design, scheme, current2, base, themes, reader]
-  ), links = useMemo(() => verdict.ok ? pageLinks(verdict.document.body, context.links) : null, [verdict, context]), date = formatDate(page.createdAt, lang, now) ?? t(lang, "value.missing"), separator = t(lang, "panel.separator"), designShown = drawing?.ok === !0 ? drawing.design : design !== null, listed = drawing?.ok === !0 && links !== null ? links.links.length + links.more : 0, head = createElement(
+  ), links = useMemo(() => verdict.ok ? pageLinks(verdict.document.body, context.links) : null, [verdict, context]), targets = useMemo(
+    () => verdict.ok ? acceptedLinks(verdict.document.body, context.links) : NO_TARGETS,
+    [verdict, context]
+  ), date = formatDate(page.createdAt, lang, now) ?? t(lang, "value.missing"), separator = t(lang, "panel.separator"), designShown = drawing?.ok === !0 ? drawing.design : design !== null, listed = drawing?.ok === !0 && links !== null ? links.links.length + links.more : 0, head = createElement(
     "div",
     { style: { margin: "0 0 12px", display: "flex", flexDirection: "column", gap: 4 } },
     createElement("div", { style: subtle }, t(lang, "panel.title")),
@@ -4550,7 +4776,13 @@ function LibrePageView(props) {
       "div",
       null,
       createElement("div", { style: { ...subtle, fontWeight: 600, margin: "0 0 4px" } }, t(lang, "panel.frameAbove")),
-      createElement(ClosedFrame, { html: drawing.html, title: t(lang, "frame.title", { title: header.title }), fonts: drawing.fonts })
+      createElement(ClosedFrame, {
+        html: drawing.html,
+        title: t(lang, "frame.title", { title: header.title }),
+        fonts: drawing.fonts,
+        links: targets,
+        linkLabel: (site) => t(lang, "panel.openHost", { host: site })
+      })
     ));
   else {
     let n = verdict.issues.length;
