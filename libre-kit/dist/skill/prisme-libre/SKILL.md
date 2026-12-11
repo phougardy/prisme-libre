@@ -195,66 +195,66 @@ Le lecteur choisit le thème de ses pages dans Buzz ; vous n'écrivez jamais de 
 
 ## Design system easylab
 
-Ce Pack a 3 thèmes (« Easylab », « Lime », « Sunset Horizon »), tous écrits avec ces mêmes jetons ; le lecteur choisit le thème dans l'en-tête du Panneau. Une page n'écrit donc aucune couleur en dur et ne suppose aucun thème : elle n'emploie que les jetons ci-dessous.
+Ce Pack a 3 thèmes (« Lime », « Easylab », « Sunset Horizon »), tous écrits avec ces mêmes jetons ; le lecteur choisit le thème dans l'en-tête du Panneau. Une page n'écrit donc aucune couleur en dur et ne suppose aucun thème : elle n'emploie que les jetons ci-dessous.
 
 Le cadre écrit ces jetons **avant** vos feuilles ; ils changent d'eux-mêmes avec le thème.
 
 ```css
-/* Thème easylab du Pack easylab : jetons d'un thème tweakcn, écrits par scripts/libre-design-from-tweakcn.mjs. Ne pas retoucher à la main : modifier le thème et reconvertir. */
+/* Thème lime du Pack easylab : jetons d'un thème tweakcn, écrits par scripts/libre-design-from-tweakcn.mjs. Ne pas retoucher à la main : modifier le thème et reconvertir. */
 :root {
-  --background: #fbfaff;
-  --foreground: #1c1033;
-  --card: #ffffff;
-  --card-foreground: #1c1033;
-  --popover: #ffffff;
-  --popover-foreground: #1c1033;
-  --primary: #5a26b5;
-  --primary-foreground: #ffffff;
-  --secondary: #e5def4;
-  --secondary-foreground: #1c1033;
-  --muted: #e5def4;
-  --muted-foreground: #4f4866;
-  --accent: #e5def4;
-  --accent-foreground: #5a26b5;
-  --destructive: #b3261e;
-  --destructive-foreground: #ffffff;
-  --border: #e2ddef;
-  --input: #e2ddef;
-  --ring: #a259ff;
-  --chart-1: #a259ff;
-  --chart-2: #9390f5;
-  --chart-3: #84c9eb;
-  --chart-4: #5a26b5;
-  --chart-5: #2a1660;
-  --radius: 1.375rem;
-  --sidebar: #2a1660;
-  --sidebar-foreground: #f1ecfc;
-  --sidebar-primary: #84c9eb;
-  --sidebar-primary-foreground: #1c1033;
-  --sidebar-accent: #3d2581;
-  --sidebar-accent-foreground: #f1ecfc;
-  --sidebar-border: #3d2581;
-  --sidebar-ring: #a259ff;
-  --font-sans: Schibsted Grotesk, system-ui, sans-serif;
+  --background: oklch(1.0000 0 0);
+  --foreground: oklch(0.2101 0.0318 264.6645);
+  --card: oklch(1.0000 0 0);
+  --card-foreground: oklch(0.2101 0.0318 264.6645);
+  --popover: oklch(1.0000 0 0);
+  --popover-foreground: oklch(0.2101 0.0318 264.6645);
+  --primary: oklch(0.7681 0.2044 130.8498);
+  --primary-foreground: oklch(1.0000 0 0);
+  --secondary: oklch(0.9670 0.0029 264.5419);
+  --secondary-foreground: oklch(0.2101 0.0318 264.6645);
+  --muted: oklch(0.9670 0.0029 264.5419);
+  --muted-foreground: oklch(0.5510 0.0234 264.3637);
+  --accent: oklch(0.9670 0.0029 264.5419);
+  --accent-foreground: oklch(0.2101 0.0318 264.6645);
+  --destructive: oklch(0.5771 0.2152 27.3250);
+  --destructive-foreground: oklch(1.0000 0 0);
+  --border: oklch(0.9276 0.0058 264.5313);
+  --input: oklch(0.9276 0.0058 264.5313);
+  --ring: oklch(0.7681 0.2044 130.8498);
+  --chart-1: oklch(0.6482 0.1754 131.6839);
+  --chart-2: oklch(0.7681 0.2044 130.8498);
+  --chart-3: oklch(0.8493 0.2073 128.8497);
+  --chart-4: oklch(0.8972 0.1786 126.6652);
+  --chart-5: oklch(0.9382 0.1217 124.3211);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.9846 0.0017 247.8389);
+  --sidebar-foreground: oklch(0.2101 0.0318 264.6645);
+  --sidebar-primary: oklch(0.7681 0.2044 130.8498);
+  --sidebar-primary-foreground: oklch(1.0000 0 0);
+  --sidebar-accent: oklch(0.9276 0.0058 264.5313);
+  --sidebar-accent-foreground: oklch(0.2101 0.0318 264.6645);
+  --sidebar-border: oklch(0.9276 0.0058 264.5313);
+  --sidebar-ring: oklch(0.7681 0.2044 130.8498);
+  --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: ui-monospace, Menlo, monospace;
-  --shadow-color: #1c1033;
-  --shadow-opacity: 0.08;
-  --shadow-blur: 24px;
+  --font-mono: JetBrains Mono, monospace;
+  --shadow-color: #000000;
+  --shadow-opacity: 0.1;
+  --shadow-blur: 4px;
   --shadow-spread: 0px;
   --shadow-offset-x: 0px;
-  --shadow-offset-y: 8px;
-  --shadow-2xs: 0px 8px 24px 0px rgb(28 16 51 / 0.02);
-  --shadow-xs: 0px 8px 24px 0px rgb(28 16 51 / 0.03);
-  --shadow-sm: 0px 8px 24px 0px rgb(28 16 51 / 0.04);
-  --shadow: 0px 8px 24px 0px rgb(28 16 51 / 0.08);
-  --shadow-md: 0px 8px 24px 0px rgb(28 16 51 / 0.08);
-  --shadow-lg: 0px 8px 24px 0px rgb(28 16 51 / 0.12);
-  --shadow-xl: 0px 8px 24px 0px rgb(28 16 51 / 0.16);
-  --shadow-2xl: 0px 8px 24px 0px rgb(28 16 51 / 0.24);
-  --letter-spacing: 0em;
+  --shadow-offset-y: 2px;
+  --letter-spacing: 0rem;
   --spacing: 0.25rem;
-  --tracking-normal: 0em;
+  --shadow-2xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0px 2px 4px 0px hsl(0 0% 0% / 0.25);
+  --tracking-normal: 0rem;
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
@@ -263,58 +263,58 @@ Le cadre écrit ces jetons **avant** vos feuilles ; ils changent d'eux-mêmes av
 }
 
 :root[data-theme="dark"] {
-  --background: #150c2b;
-  --foreground: #f1ecfc;
-  --card: #2a1b52;
-  --card-foreground: #f1ecfc;
-  --popover: #2a1b52;
-  --popover-foreground: #f1ecfc;
-  --primary: #c3a2ff;
-  --primary-foreground: #150c2b;
-  --secondary: #2a1b52;
-  --secondary-foreground: #f1ecfc;
-  --muted: #2a1b52;
-  --muted-foreground: #cfc6e6;
-  --accent: #3a2c63;
-  --accent-foreground: #c3a2ff;
-  --destructive: #ff8a80;
-  --destructive-foreground: #150c2b;
-  --border: #3a2c63;
-  --input: #3a2c63;
-  --ring: #a259ff;
-  --chart-1: #a259ff;
-  --chart-2: #9390f5;
-  --chart-3: #84c9eb;
-  --chart-4: #c3a2ff;
-  --chart-5: #f1ecfc;
-  --radius: 1.375rem;
-  --sidebar: #2a1660;
-  --sidebar-foreground: #f1ecfc;
-  --sidebar-primary: #84c9eb;
-  --sidebar-primary-foreground: #1c1033;
-  --sidebar-accent: #3d2581;
-  --sidebar-accent-foreground: #f1ecfc;
-  --sidebar-border: #3d2581;
-  --sidebar-ring: #a259ff;
-  --font-sans: Schibsted Grotesk, system-ui, sans-serif;
+  --background: oklch(0.2101 0.0318 264.6645);
+  --foreground: oklch(0.9846 0.0017 247.8389);
+  --card: oklch(0.2781 0.0296 256.8480);
+  --card-foreground: oklch(0.9846 0.0017 247.8389);
+  --popover: oklch(0.2781 0.0296 256.8480);
+  --popover-foreground: oklch(0.9846 0.0017 247.8389);
+  --primary: oklch(0.8493 0.2073 128.8497);
+  --primary-foreground: oklch(0.2795 0.0368 260.0310);
+  --secondary: oklch(0.3729 0.0306 259.7328);
+  --secondary-foreground: oklch(0.9846 0.0017 247.8389);
+  --muted: oklch(0.3729 0.0306 259.7328);
+  --muted-foreground: oklch(0.7137 0.0192 261.3246);
+  --accent: oklch(0.3729 0.0306 259.7328);
+  --accent-foreground: oklch(0.9846 0.0017 247.8389);
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(0.9846 0.0017 247.8389);
+  --border: oklch(0.3729 0.0306 259.7328);
+  --input: oklch(0.3729 0.0306 259.7328);
+  --ring: oklch(0.8493 0.2073 128.8497);
+  --chart-1: oklch(0.7681 0.2044 130.8498);
+  --chart-2: oklch(0.8493 0.2073 128.8497);
+  --chart-3: oklch(0.8972 0.1786 126.6652);
+  --chart-4: oklch(0.9382 0.1217 124.3211);
+  --chart-5: oklch(0.9669 0.0659 122.3278);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.2101 0.0318 264.6645);
+  --sidebar-foreground: oklch(0.9846 0.0017 247.8389);
+  --sidebar-primary: oklch(0.8493 0.2073 128.8497);
+  --sidebar-primary-foreground: oklch(0.2795 0.0368 260.0310);
+  --sidebar-accent: oklch(0.3729 0.0306 259.7328);
+  --sidebar-accent-foreground: oklch(0.9846 0.0017 247.8389);
+  --sidebar-border: oklch(0.3729 0.0306 259.7328);
+  --sidebar-ring: oklch(0.8493 0.2073 128.8497);
+  --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: ui-monospace, Menlo, monospace;
-  --shadow-color: #1c1033;
-  --shadow-opacity: 0.4;
-  --shadow-blur: 24px;
+  --font-mono: JetBrains Mono, monospace;
+  --shadow-color: #000000;
+  --shadow-opacity: 0.1;
+  --shadow-blur: 4px;
   --shadow-spread: 0px;
   --shadow-offset-x: 0px;
-  --shadow-offset-y: 8px;
-  --shadow-2xs: 0px 8px 24px 0px rgb(28 16 51 / 0.10);
-  --shadow-xs: 0px 8px 24px 0px rgb(28 16 51 / 0.15);
-  --shadow-sm: 0px 8px 24px 0px rgb(28 16 51 / 0.20);
-  --shadow: 0px 8px 24px 0px rgb(28 16 51 / 0.40);
-  --shadow-md: 0px 8px 24px 0px rgb(28 16 51 / 0.40);
-  --shadow-lg: 0px 8px 24px 0px rgb(28 16 51 / 0.60);
-  --shadow-xl: 0px 8px 24px 0px rgb(28 16 51 / 0.70);
-  --shadow-2xl: 0px 8px 24px 0px rgb(28 16 51 / 0.80);
-  --letter-spacing: 0em;
+  --shadow-offset-y: 2px;
+  --letter-spacing: 0rem;
   --spacing: 0.25rem;
+  --shadow-2xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0px 2px 4px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0px 2px 4px 0px hsl(0 0% 0% / 0.25);
 }
 
 html { font-family: var(--font-sans); color: var(--foreground); background: var(--background); letter-spacing: var(--tracking-normal); }
@@ -326,8 +326,8 @@ html { font-family: var(--font-sans); color: var(--foreground); background: var(
 
 Polices chargées par le cadre, selon le thème choisi (seules ces familles existent, avec celles du système ; les piles `--font-*` de chaque thème les nomment) :
 
-- Easylab : « Schibsted Grotesk », graisses 400 900, style normal
 - Lime : aucune, celles du système
+- Easylab : « Schibsted Grotesk », graisses 400 900, style normal
 - Sunset Horizon : aucune, celles du système
 
 Images, à citer par `<img src="pack:<nom>" alt="…">` (le cadre recopie l'image entière à chaque citation, 1 048 576 octets au plus pour toute la page, `pack-images-too-heavy` au-delà) :
@@ -383,7 +383,7 @@ Règle du logo, dans tous les thèmes : le logo et les deux fioles se posent sur
 
 #### Couples texte et fond, mesurés dans tous les thèmes
 
-Partie écrite par `scripts/libre-design-from-tweakcn.mjs`, refaite à chaque thème ajouté : ne pas la retoucher. Contraste WCAG calculé depuis les valeurs des jetons, dans chaque thème (Easylab, Lime, Sunset Horizon), clair et sombre ; chaque couple porte son pire chiffre et l'endroit où il tombe. Le lecteur choisit le thème : seul un couple qui tient partout est conseillé. Seuils : 4,5:1 pour le texte courant, 3:1 pour le grand texte (24 px, ou 19 px en gras, au moins).
+Partie écrite par `scripts/libre-design-from-tweakcn.mjs`, refaite à chaque thème ajouté : ne pas la retoucher. Contraste WCAG calculé depuis les valeurs des jetons, dans chaque thème (Lime, Easylab, Sunset Horizon), clair et sombre ; chaque couple porte son pire chiffre et l'endroit où il tombe. Le lecteur choisit le thème : seul un couple qui tient partout est conseillé. Seuils : 4,5:1 pour le texte courant, 3:1 pour le grand texte (24 px, ou 19 px en gras, au moins).
 
 ##### Conseillés (4,5:1 au moins partout)
 
